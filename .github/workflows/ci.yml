@@ -13,12 +13,8 @@ jobs:
           python-version: '3.11'
 
       - name: Syntax-Check All Xbox Toolkits & Studio
-        run: |
-          python -m py_compile xbox_studio.py common/xbox_profiler.py
-          python -m py_compile xbox-og-autotoolkit/xbox_og_autotoolkit.py xbox-og-autotoolkit/scripts/*.py
-          python -m py_compile xbox360-autotoolkit/xbox360_autotoolkit.py xbox360-autotoolkit/scripts/*.py
-          python -m py_compile xboxone-autotoolkit/xboxone_autotoolkit.py xboxone-autotoolkit/scripts/*.py
-          python -m py_compile xboxseries-autotoolkit/xboxseries_autotoolkit.py xboxseries-autotoolkit/scripts/*.py
+        run: python -m compileall -q .
+
 
       - name: End-to-End Build Test (Original Xbox, Xbox 360, Xbox One, Series X|S)
         run: |
@@ -33,3 +29,4 @@ jobs:
 
           python -c "import pathlib; pathlib.Path('test_xsx.exe').write_bytes(b'MZ' + b'\x00'*62 + b'd3d12_xs.dll\x00')"
           python xbox_studio.py -i test_xsx.exe -o build/test_xsx --console "Xbox Series X|S" --build
+
