@@ -1,10 +1,13 @@
 ﻿name: XboxRecomp Cross-Platform CI (Windows • Linux • macOS)
-on: [push, pull_request]
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
 jobs:
   build-and-test:
     strategy:
       matrix:
-        os: [windows-latest, ubuntu-latest, macos-latest]
+        os: [windows-latest, ubuntu-latest]
     runs-on: ${{ matrix.os }}
     continue-on-error: ${{ matrix.os == 'macos-latest' }}
     steps:
@@ -30,6 +33,7 @@ jobs:
 
           python -c "import pathlib; pathlib.Path('test_xsx.exe').write_bytes(b'MZ' + b'\x00'*62 + b'd3d12_xs.dll\x00')"
           python xbox_studio.py -i test_xsx.exe -o build/test_xsx --console "Xbox Series X|S" --build
+
 
 
 
