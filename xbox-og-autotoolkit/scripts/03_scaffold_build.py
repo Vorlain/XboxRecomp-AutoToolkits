@@ -9,6 +9,7 @@ XOG_RUNTIME_HPP = """#pragma once
 #include "xbox_input_impulse.hpp"
 #include "xbox_perf.hpp"
 #include "xbox_trace.hpp"
+#include "xbox_netplay.hpp"
 #include <cstdint>
 #include <cstdio>
 #include <fstream>
@@ -43,7 +44,7 @@ def main():
     src_dir.mkdir(parents=True, exist_ok=True)
 
     common_dir = Path(__file__).resolve().parents[2] / "common"
-    for hdr in ("xbox_input_impulse.hpp", "xbox_simd_compat.hpp", "xbox_perf.hpp", "xbox_trace.hpp"):
+    for hdr in ("xbox_input_impulse.hpp", "xbox_simd_compat.hpp", "xbox_perf.hpp", "xbox_trace.hpp", "xbox_netplay.hpp"):
         if (common_dir / hdr).exists():
             shutil.copy2(common_dir / hdr, src_dir / hdr)
 
@@ -77,3 +78,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+

@@ -20,3 +20,8 @@ A cross-platform (**Windows • Linux • macOS Intel & Apple Silicon**) C++20 a
 * **Impulse Trigger & Controller Bridge (`xbox_input_impulse.hpp`):** Windows XInput/WGI, Linux `evdev`/HID, and macOS `GameController.framework` with Xbox One/Series L2/R2 Impulse Trigger GIP packets.
 * **Cross-Arch SIMD (`xbox_simd_compat.hpp`):** Unified 128-bit vector intrinsics compiling natively on both x86-64 AVX2/SSE and ARM64 Apple Silicon NEON.
 * **Trace-Feedback & HTML Fault Dashboard (`xbox_trace.hpp` & `xbox_profiler.py`):** Logs missed opcodes/imports and generates `xbox_coverage_report.html`.
+
+## Netplay Across Original Xbox, Xbox 360, Xbox One & Series X|S (`common/xbox_netplay.hpp`)
+* **Original Xbox (`Insignia` + `System Link`):** Redirects Xbox Live 1.0 Kerberos/matchmaking to **Insignia** (`insignia.live`) and tunnels System Link Ethernet frames over UDP (`port 3075`).
+* **Xbox 360 (`XNet` + `System Link`):** Non-blocking UDP P2P session & lobby bridge (`port 3076`) for `XNetStartup` / `XSessionCreate`.
+* **Xbox One & Xbox Series X|S (`Era XSAPI` & `Scarlett GDK`):** Intercepts `MultiplayerSessionDirectory` / `XblMultiplayerManager` hooks for P2P matchmaking (`ports 3077 / 3078`).
