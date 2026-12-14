@@ -30,3 +30,4 @@ jobs:
           python -c "import pathlib; pathlib.Path('test_xsx.exe').write_bytes(b'MZ' + b'\x00'*62 + b'd3d12_xs.dll\x00')"
           python xbox_studio.py -i test_xsx.exe -o build/test_xsx --console "Xbox Series X|S" --build
 
+
