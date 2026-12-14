@@ -1,0 +1,35 @@
+﻿name: XboxRecomp Cross-Platform CI (Windows • Linux • macOS)
+on: [push, pull_request]
+jobs:
+  build-and-test:
+    strategy:
+      matrix:
+        os: [windows-latest, ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Syntax-Check All Xbox Toolkits & Studio
+        run: |
+          python -m py_compile xbox_studio.py common/xbox_profiler.py
+          python -m py_compile xbox-og-autotoolkit/xbox_og_autotoolkit.py xbox-og-autotoolkit/scripts/*.py
+          python -m py_compile xbox360-autotoolkit/xbox360_autotoolkit.py xbox360-autotoolkit/scripts/*.py
+          python -m py_compile xboxone-autotoolkit/xboxone_autotoolkit.py xboxone-autotoolkit/scripts/*.py
+          python -m py_compile xboxseries-autotoolkit/xboxseries_autotoolkit.py xboxseries-autotoolkit/scripts/*.py
+
+      - name: End-to-End Build Test (Original Xbox, Xbox 360, Xbox One, Series X|S)
+        run: |
+          python -c "import struct, pathlib; p = pathlib.Path('test_og.xbe'); hdr = bytearray(0x180); hdr[:4]=b'XBEH'; struct.pack_into('<III', hdr, 0x104, 0x10000, 0x180, 0x1000); struct.pack_into('<II', hdr, 0x128, 0x10000 ^ 0xA8FC57AB, 0); p.write_bytes(hdr)"
+          python xbox_studio.py -i test_og.xbe -o build/test_og --build
+
+          python -c "import struct, pathlib; p = pathlib.Path('test_360.xex'); hdr = bytearray(0x40); hdr[:4]=b'XEX2'; struct.pack_into('>IIIII', hdr, 4, 0, 0x20, 0, 0, 0); code = struct.pack('>II', 0x38600001, 0x4E800020); p.write_bytes(hdr + code)"
+          python xbox_studio.py -i test_360.xex -o build/test_360 --build
+
+          python -c "import pathlib; pathlib.Path('test_xone.exe').write_bytes(b'MZ' + b'\x00'*62 + b'd3d11_x.dll\x00')"
+          python xbox_studio.py -i test_xone.exe -o build/test_xone --console "Xbox One (Fat / S / X)" --build
+
+          python -c "import pathlib; pathlib.Path('test_xsx.exe').write_bytes(b'MZ' + b'\x00'*62 + b'd3d12_xs.dll\x00')"
+          python xbox_studio.py -i test_xsx.exe -o build/test_xsx --console "Xbox Series X|S" --build
