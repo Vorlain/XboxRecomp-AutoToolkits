@@ -25,3 +25,21 @@ A cross-platform (**Windows • Linux • macOS Intel & Apple Silicon**) C++20 a
 * **Original Xbox (`Insignia` + `System Link`):** Redirects Xbox Live 1.0 Kerberos/matchmaking to **Insignia** (`insignia.live`) and tunnels System Link Ethernet frames over UDP (`port 3075`).
 * **Xbox 360 (`XNet` + `System Link`):** Non-blocking UDP P2P session & lobby bridge (`port 3076`) for `XNetStartup` / `XSessionCreate`.
 * **Xbox One & Xbox Series X|S (`Era XSAPI` & `Scarlett GDK`):** Intercepts `MultiplayerSessionDirectory` / `XblMultiplayerManager` hooks for P2P matchmaking (`ports 3077 / 3078`).
+
+## macOS Support (Apple Silicon & Intel)
+
+All toolkits, hub launchers, and host runtimes support **macOS** natively alongside Windows:
+- **Windowing, Graphics, Audio & Controllers:** Cross-platform **SDL2**, **OpenGL / Metal**, **AudioToolbox**, and **SDL2 GameController** backends (`#ifdef _WIN32` / `#else`).
+- **Networking & Netplay:** Cross-platform **POSIX sockets** (`arpa/inet.h`, `sys/socket.h`, non-blocking `fcntl`).
+- **DOS / Win9x Bridge:** Patches CD-ROM drive checks and launches via **Wine / CrossOver** with live SDL2 controller-to-key translation.
+
+### macOS Quick Start
+1. Install build tools and SDL2 via Homebrew:
+   ```bash
+   brew install sdl2 cmake python
+   ```
+2. Double-click any `.command` launcher (or run from Terminal):
+   ```bash
+   chmod +x **/*.command
+   python3 <toolkit>.py -i <input_rom_or_iso> -o <output_dir> --build
+   ```

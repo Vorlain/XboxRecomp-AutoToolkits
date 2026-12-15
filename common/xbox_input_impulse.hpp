@@ -10,6 +10,8 @@
 #include <windows.h>
 #include <xinput.h>
 #pragma comment(lib, "xinput.lib")
+#else
+#include <SDL.h>
 #endif
 
 enum class XboxPadBackend : uint8_t {
@@ -87,10 +89,50 @@ public:
                 pads_[i].connected = false;
             }
         }
-#elif defined(__APPLE__)
-        pads_[0].backend = XboxPadBackend::MacOS_GameController_HID;
-#elif defined(__linux__)
-        pads_[0].backend = XboxPadBackend::Linux_Evdev_HID;
+#else
+        if (SDL_WasInit(SDL_INIT_GAMECONTROLLER) == 0) SDL_InitSubSystem(SDL_INIT_GAMECONTROLLER);
+        int pad_idx = 0;
+        for (int j = 0; j < SDL_NumJoysticks() && pad_idx < 4; ++j) {
+            if (!SDL_IsGameController(j)) continue;
+            SDL_GameController* gc = SDL_GameControllerOpen(j);
+            if (!gc) continue;
+            auto& p = pads_[pad_idx++];
+#ifdef __APPLE__
+            p.backend = XboxPadBackend::MacOS_GameController_HID;
+#else
+            p.backend = XboxPadBackend::Linux_Evdev_HID;
+#endif
+            p.connected = true;
+            uint32_t b = 0;
+            if (SDL_GameControllerGetButton(gc, SDL_CONTROLLER_BUTTON_A)) b |= (1u << 0);
+            if (SDL_GameControllerGetButton(gc, SDL_CONTROLLER_BUTTON_B)) b |= (1u << 1);
+            if (SDL_GameControllerGetButton(gc, SDL_CONTROLLER_BUTTON_X)) b |= (1u << 2);
+            if (SDL_GameControllerGetButton(gc, SDL_CONTROLLER_BUTTON_Y)) b |= (1u << 3);
+            if (SDL_GameControllerGetButton(gc, SDL_CONTROLLER_BUTTON_LEFTSHOULDER)) b |= (1u << 4);
+            if (SDL_GameControllerGetButton(gc, SDL_CONTROLLER_BUTTON_RIGHTSHOULDER)) b |= (1u << 5);
+            if (SDL_GameControllerGetButton(gc, SDL_CONTROLLER_BUTTON_BACK)) b |= (1u << 6);
+            if (SDL_GameControllerGetButton(gc, SDL_CONTROLLER_BUTTON_START)) b |= (1u << 7);
+            if (SDL_GameControllerGetButton(gc, SDL_CONTROLLER_BUTTON_LEFTSTICK)) b |= (1u << 8);
+            if (SDL_GameControllerGetButton(gc, SDL_CONTROLLER_BUTTON_RIGHTSTICK)) b |= (1u << 9);
+            if (SDL_GameControllerGetButton(gc, SDL_CONTROLLER_BUTTON_DPAD_UP)) b |= (1u << 10);
+            if (SDL_GameControllerGetButton(gc, SDL_CONTROLLER_BUTTON_DPAD_DOWN)) b |= (1u << 11);
+            if (SDL_GameControllerGetButton(gc, SDL_CONTROLLER_BUTTON_DPAD_LEFT)) b |= (1u << 12);
+            if (SDL_GameControllerGetButton(gc, SDL_CONTROLLER_BUTTON_DPAD_RIGHT)) b |= (1u << 13);
+            p.buttons = b;
+            p.lx = norm_stick(SDL_GameControllerGetAxis(gc, SDL_CONTROLLER_AXIS_LEFTX), 7849);
+            p.ly = norm_stick(SDL_GameControllerGetAxis(gc, SDL_CONTROLLER_AXIS_LEFTY), 7849);
+            p.rx = norm_stick(SDL_GameControllerGetAxis(gc, SDL_CONTROLLER_AXIS_RIGHTX), 8689);
+            p.ry = norm_stick(SDL_GameControllerGetAxis(gc, SDL_CONTROLLER_AXIS_RIGHTY), 8689);
+            p.lt = static_cast<float>(SDL_GameControllerGetAxis(gc, SDL_CONTROLLER_AXIS_TRIGGERLEFT)) / 32767.0f;
+            p.rt = static_cast<float>(SDL_GameControllerGetAxis(gc, SDL_CONTROLLER_AXIS_TRIGGERRIGHT)) / 32767.0f;
+            SDL_GameControllerRumble(gc, static_cast<uint16_t>(p.rumble_left * 257),
+                                     static_cast<uint16_t>(p.rumble_right * 257), 50);
+#if SDL_VERSION_ATLEAST(2, 0, 14)
+            SDL_GameControllerRumbleTriggers(gc, static_cast<uint16_t>(p.impulse_lt * 257),
+                                             static_cast<uint16_t>(p.impulse_rt * 257), 50);
+#endif
+        }
+        for (; pad_idx < 4; ++pad_idx) pads_[pad_idx].connected = false;
 #endif
     }
 
