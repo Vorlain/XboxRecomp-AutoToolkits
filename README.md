@@ -1,3 +1,5 @@
+[![PayPal](https://shields.io)](https://paypal.me/DurstTerr)
+
 ﻿# XboxRecomp-AutoToolkits (Original Xbox • Xbox 360 • Xbox One Fat/S/X • Xbox Series X|S)
 
 A cross-platform (**Windows • Linux • macOS Intel & Apple Silicon**) C++20 and Python static recompilation and PE/XBE/XEX binary re-linking monorepo covering **all Xbox console generations** under one universal auto-detect launcher (`XboxRecompStudio`).
@@ -43,6 +45,3 @@ All toolkits, hub launchers, and host runtimes support **macOS** natively alongs
    chmod +x **/*.command
    python3 <toolkit>.py -i <input_rom_or_iso> -o <output_dir> --build
    ```
-
-## Support
-[![PayPal](https://shields.io)](https://paypal.me/DurstTerr)
